@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Monitor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1
+                class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                <i class="fas fa-desktop mr-3"></i>System Monitor Dashboard
+            </h1>
+            <p class="text-gray-300">Real-time system performance monitoring</p>
+        </div>
+
+        <!-- System Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Total Memory Card -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center mb-4">
+                    <div class="bg-blue-500 p-3 rounded-lg mr-4">
+                        <i class="fas fa-memory text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold">Total Memory</h3>
+                        <p class="text-gray-300 text-sm">System RAM</p>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold" id="totalMemory">
+                    <%= totalMemory %> GB
+                </p>
+            </div>
+
+            <!-- Free Memory Card -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center mb-4">
+                    <div class="bg-green-500 p-3 rounded-lg mr-4">
+                        <i class="fas fa-check-circle text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold">Free Memory</h3>
+                        <p class="text-gray-300 text-sm">Available RAM</p>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold text-green-400" id="freeMemory">
+                    <%= freeMemory %> GB
+                </p>
+            </div>
+
+            <!-- Used Memory Card -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center mb-4">
+                    <div class="bg-orange-500 p-3 rounded-lg mr-4">
+                        <i class="fas fa-chart-pie text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold">Used Memory</h3>
+                        <p class="text-gray-300 text-sm">Memory in use</p>
+                    </div>
+                </div>
+                <p class="text-2xl font-bold text-orange-400" id="usedMemory">
+                    <%= usedMemory %> GB
+                </p>
+                <div class="mt-3 bg-gray-700 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 h-2 rounded-full transition-all duration-300"
+                        style="width: <%= memoryUsagePercentage %>%"></div>
+                </div>
+                <p class="text-sm text-gray-300 mt-1">
+                    <%= memoryUsagePercentage %>% used
+                </p>
+            </div>
+        </div>
+
+        <!-- CPU Cores Section -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20 mb-8">
+            <div class="flex items-center mb-6">
+                <div class="bg-purple-500 p-3 rounded-lg mr-4">
+                    <i class="fas fa-microchip text-white text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold">CPU Cores Usage</h2>
+                    <p class="text-gray-300">Real-time CPU usage per core</p>
+                </div>
+                <div class="ml-auto">
+                    <div class="flex items-center bg-gray-700 rounded-lg px-3 py-1">
+                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                        <span class="text-sm text-green-400">Live</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="cpuCores">
+                <% cpuUsage.forEach((core, index)=> { %>
+                    <div class="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold">Core <%= index %>
+                            </h4>
+                            <span class="text-sm bg-blue-500 px-2 py-1 rounded-full">CPU</span>
+                        </div>
+                        <div class="relative">
+                            <div class="bg-gray-700 rounded-full h-3 mb-2">
+                                <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-3 rounded-full transition-all duration-500"
+                                    style="width: <%= parseFloat(core.usage) %>%"></div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-2xl font-bold core-usage">
+                                    <%= core.usage %>
+                                </span>
+                                <span class="text-sm text-gray-400">usage</span>
+                            </div>
+                        </div>
+                    </div>
+                    <% }); %>
+            </div>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- CPU Chart -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-blue-400 mr-3"></i>
+                    Average CPU Usage
+                </h3>
+                <div class="relative h-64">
+                    <canvas id="cpuChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Memory Chart -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <h3 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-chart-pie text-green-400 mr-3"></i>
+                    Memory Distribution
+                </h3>
+                <div class="relative h-64">
+                    <canvas id="memoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-400">
+            <p class="text-sm">
+                <i class="fas fa-clock mr-2"></i>
+                Last updated: <span id="lastUpdate">
+                    <%= new Date().toLocaleString() %>
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        const cpuChartCtx = document.getElementById('cpuChart').getContext('2d');
+        const memoryChartCtx = document.getElementById('memoryChart').getContext('2d');
+
+        // CPU Usage Chart
+        const cpuChart = new Chart(cpuChartCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Average CPU Usage (%)',
+                    data: [],
+                    borderColor: '#60A5FA',
+                    backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#E5E7EB'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: '#9CA3AF',
+                            callback: function (value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(75, 85, 99, 0.3)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#9CA3AF'
+                        },
+                        grid: {
+                            color: 'rgba(75, 85, 99, 0.3)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Memory Distribution Chart
+        const memoryChart = new Chart(memoryChartCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Used Memory', 'Free Memory'],
+                datasets: [{
+                    data: [<%= usedMemory %>, <%= freeMemory %>],
+                    backgroundColor: [
+                        '#F97316',
+                        '#10B981'
+                    ],
+                    borderColor: '#1F2937',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#E5E7EB',
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+
+        // WebSocket or polling for real-time updates
+        function updateSystemData() {
+            fetch('/api/system-stats')
+                .then(response => response.json())
+                .then(data => {
+                    // Update memory info
+                    document.getElementById('freeMemory').textContent = data.freeMemory + ' GB';
+                    document.getElementById('usedMemory').textContent = data.usedMemory + ' GB';
+
+                    // Update CPU cores
+                    const cpuCores = document.querySelectorAll('.core-usage');
+                    data.cpuUsage.forEach((core, index) => {
+                        if (cpuCores[index]) {
+                            cpuCores[index].textContent = core.usage;
+                            // Update progress bar
+                            const progressBar = cpuCores[index].closest('.bg-gray-800\\/50').querySelector('.bg-gradient-to-r');
+                            progressBar.style.width = parseFloat(core.usage) + '%';
+                        }
+                    });
+
+                    // Update charts
+                    const now = new Date().toLocaleTimeString();
+                    const avgCpu = data.cpuUsage.reduce((sum, core) => sum + parseFloat(core.usage), 0) / data.cpuUsage.length;
+
+                    cpuChart.data.labels.push(now);
+                    cpuChart.data.datasets[0].data.push(avgCpu);
+
+                    // Keep only last 20 data points
+                    if (cpuChart.data.labels.length > 20) {
+                        cpuChart.data.labels.shift();
+                        cpuChart.data.datasets[0].data.shift();
+                    }
+
+                    cpuChart.update('none');
+
+                    // Update memory chart
+                    memoryChart.data.datasets[0].data = [data.usedMemory, data.freeMemory];
+                    memoryChart.update();
+
+                    // Update timestamp
+                    document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+                })
+                .catch(error => console.error('Error fetching system stats:', error));
+        }
+
+        // Update every 2 seconds
+        setInterval(updateSystemData, 2000);
+    </script>
+</body>
+
+</html>
